@@ -1,0 +1,50 @@
+version: "3.8"
+
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    networks:
+      - chat-net
+    volumes:
+      - chat-history:/var/lib/rabbitmq
+
+  user-a:
+    build: .
+    stdin_open: true
+    tty: true
+    environment:
+      USER_NAME: user-a
+      RABBIT_HOST: rabbitmq
+      QUEUE_NAME: queue_a
+      TARGET_QUEUE: queue_b
+    networks:
+      - chat-net
+    depends_on:
+      - rabbitmq
+    volumes:
+      - chat-history:/app/data
+
+  user-b:
+    build: .
+    stdin_open: true
+    tty: true
+    environment:
+      USER_NAME: user-b
+      RABBIT_HOST: rabbitmq
+      QUEUE_NAME: queue_b
+      TARGET_QUEUE: queue_a
+    networks:
+      - chat-net
+    depends_on:
+      - rabbitmq
+    volumes:
+      - chat-history:/app/data
+
+networks:
+  chat-net:
+    driver: bridge
+
+volumes:
+  chat-history:
+
